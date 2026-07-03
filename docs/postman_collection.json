@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "Agnos Backend Test API",
+    "description": "Staff auth + patient search (HIS middleware). Set the `base_url` variable to http://localhost:8080 (via nginx) or http://localhost:8010 (local). Run \"Staff - Login\" first; it auto-saves the JWT into the `token` variable used by the patient search. The HIS lookup is public (no auth) and currently backed by 3 mock records: national ids 1103700000001, 1234567890123 and passport AA1234567.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/api/health_check", "host": ["{{base_url}}"], "path": ["api", "health_check"] }
+      }
+    },
+    {
+      "name": "Staff - Create",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"secret1\",\n  \"hospital\": \"hospital-a\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/v1/staff/create", "host": ["{{base_url}}"], "path": ["api", "v1", "staff", "create"] }
+      }
+    },
+    {
+      "name": "Staff - Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.token) {",
+              "  pm.collectionVariables.set('token', json.token);",
+              "  console.log('token saved');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"secret1\",\n  \"hospital\": \"hospital-a\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/v1/staff/login", "host": ["{{base_url}}"], "path": ["api", "v1", "staff", "login"] }
+      }
+    },
+    {
+      "name": "HIS - Get patient by id (public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/his/patients/1103700000001",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "his", "patients", "1103700000001"]
+        },
+        "description": "No auth required. id is a national_id or passport_id. Mock ids: 1103700000001, 1234567890123, AA1234567."
+      }
+    },
+    {
+      "name": "Patient - Search",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": {
+          "raw": "{{base_url}}/api/v1/patient/search?last_name=smith",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "patient", "search"],
+          "query": [
+            { "key": "last_name", "value": "smith" },
+            { "key": "national_id", "value": "", "disabled": true },
+            { "key": "passport_id", "value": "", "disabled": true },
+            { "key": "first_name", "value": "", "disabled": true },
+            { "key": "middle_name", "value": "", "disabled": true },
+            { "key": "date_of_birth", "value": "", "disabled": true },
+            { "key": "phone_number", "value": "", "disabled": true },
+            { "key": "email", "value": "", "disabled": true }
+          ]
+        },
+        "description": "Requires login. All query params optional; results scoped to the staff's hospital."
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Non-secret defaults. Secrets come from environment variables (prefix AGNOS_).
+# See .env.example. Any key can be overridden, e.g. database.password ->
+# AGNOS_DATABASE_PASSWORD.
+app:
+  port: 8010
+
+database:
+  host: localhost
+  port: 5432
+  user: postgres
+  name: agnos
+  sslmode: disable
+  # password: set via AGNOS_DATABASE_PASSWORD
+
+jwt:
+  expire_hours: 72
+  # secret: set via AGNOS_JWT_SECRET
+
+his:
+  hospital_a_base_url: https://hospital-a.api.co.th
+  timeout_seconds: 10

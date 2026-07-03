@@ -1,0 +1,7 @@
+.git
+.gocache
+.idea
+.vscode
+bin
+*.md
+.env

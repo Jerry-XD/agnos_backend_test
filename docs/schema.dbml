@@ -1,0 +1,66 @@
+// Agnos Backend Test — database schema
+// Paste into https://dbdiagram.io  (DBML)
+
+Project agnos_backend_test {
+  database_type: 'PostgreSQL'
+  Note: 'Staff and patients each belong to exactly one hospital (hospital_id).'
+}
+
+Table hospitals {
+  id         bigserial   [pk]
+  code       text        [not null, unique]
+  name       text        [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  deleted_at timestamptz
+
+  Indexes {
+    code       [unique]
+    deleted_at
+  }
+}
+
+Table staffs {
+  id          bigserial   [pk]
+  hospital_id bigint      [not null, ref: > hospitals.id]
+  username    text        [not null]
+  password    text        [not null, note: 'bcrypt hash']
+  created_at  timestamptz [not null]
+  updated_at  timestamptz [not null]
+  deleted_at  timestamptz
+
+  Indexes {
+    (hospital_id, username) [unique, name: 'idx_staffs_hospital_username']
+    hospital_id
+    deleted_at
+  }
+}
+
+Table patients {
+  id             bigserial   [pk]
+  hospital_id    bigint      [not null, ref: > hospitals.id]
+  first_name_th  text
+  middle_name_th text
+  last_name_th   text
+  first_name_en  text
+  middle_name_en text
+  last_name_en   text
+  date_of_birth  date
+  patient_hn     text        [not null]
+  national_id    "varchar(13)" [note: '13-digit Thai national id (CHECK: empty or 13 digits)']
+  passport_id    text
+  phone_number   text
+  email          text
+  gender         text        [note: "CHECK: '' or M or F"]
+  created_at     timestamptz [not null]
+  updated_at     timestamptz [not null]
+  deleted_at     timestamptz
+
+  Indexes {
+    (hospital_id, patient_hn) [unique, name: 'idx_patients_hospital_hn']
+    hospital_id
+    national_id
+    passport_id
+    deleted_at
+  }
+}

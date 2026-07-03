@@ -1,0 +1,17 @@
+# Config for the sql-migrate CLI (github.com/rubenv/sql-migrate).
+# Values use environment variables (see .env.example). Run e.g.:
+#   sql-migrate up   -env=local
+#   sql-migrate down -env=local -limit=1
+#   sql-migrate status -env=local
+#
+# The application binary can also run migrations: `make migrate`.
+
+local:
+  dialect: postgres
+  datasource: host=${AGNOS_DATABASE_HOST} port=${AGNOS_DATABASE_PORT} user=${AGNOS_DATABASE_USER} password=${AGNOS_DATABASE_PASSWORD} dbname=${AGNOS_DATABASE_NAME} sslmode=${AGNOS_DATABASE_SSLMODE}
+  dir: migrations
+
+production:
+  dialect: postgres
+  datasource: host=${AGNOS_DATABASE_HOST} port=${AGNOS_DATABASE_PORT} user=${AGNOS_DATABASE_USER} password=${AGNOS_DATABASE_PASSWORD} dbname=${AGNOS_DATABASE_NAME} sslmode=${AGNOS_DATABASE_SSLMODE}
+  dir: migrations

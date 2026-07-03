@@ -1,0 +1,17 @@
+# Binaries
+/agnos_backend_test
+*.exe
+*.out
+
+# Go build/test cache
+.gocache/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Local env / secrets
+.env
+configs/config.*.local.yaml
+*.pem
